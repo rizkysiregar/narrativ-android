@@ -57,6 +57,7 @@ import com.rizkysiregar.narrativ.ui.feature.moderation.BlockedUsersRoute
 import com.rizkysiregar.narrativ.ui.feature.home.upload.UploadBannerViewModel
 import com.rizkysiregar.narrativ.ui.feature.home.upload.UploadProgressBanner
 import com.rizkysiregar.narrativ.ui.feature.home.userdetail.UserDetailRoute
+import kotlinx.coroutines.launch
 import com.rizkysiregar.narrativ.ui.main.navigation.BottomNavScreen
 import com.rizkysiregar.narrativ.ui.main.navigation.openUser
 import com.rizkysiregar.narrativ.ui.main.navigation.routes.AuthPathRoutes
@@ -77,6 +78,9 @@ fun HomeRoot(
 	val homeNavController = rememberNavController()
 	val uploadBannerViewModel: UploadBannerViewModel = hiltViewModel()
 	val currentUserViewModel: CurrentUserViewModel = hiltViewModel()
+	val deepLinkViewModel: DeepLinkViewModel = hiltViewModel()
+	// outlives the effect below: clearing the pending target restarts that effect, which would cancel a lookup
+	val scope = androidx.compose.runtime.rememberCoroutineScope()
 	val currentUserId by currentUserViewModel.userId.collectAsState()
 	val badgeViewModel: NotificationBadgeViewModel = hiltViewModel()
 	val unreadNotifications by badgeViewModel.unreadCount.collectAsState()
@@ -133,7 +137,8 @@ fun HomeRoot(
 		}
 	}
 
-	// A tapped push opens the post it is about; one without a post id (older pushes) opens the person's profile.
+	// A tapped push or an opened web link (/p/{id}, /u/{username}) opens the post or the profile it is about; a push
+	// without a post id (older pushes) opens the person's profile.
 	val pushTarget by PushNotifications.pendingTarget.collectAsState()
 	LaunchedEffect(pushTarget) {
 		pushTarget?.let { target ->
@@ -143,6 +148,9 @@ fun HomeRoot(
 					homeNavController.navigate(HomePathRoute.PostDetail.create(target.postId, target.openComments, target.commentId))
 				is PushNotifications.PushTarget.Profile ->
 					openUser(target.userId, target.username)
+				is PushNotifications.PushTarget.ProfileByUsername ->
+					// nothing happens when the person cannot be shown (banned, deleted, blocked): same as the web
+					scope.launch { deepLinkViewModel.resolveProfile(target.username)?.let { openUser(it.id, it.username) } }
 				is PushNotifications.PushTarget.Chat ->
 					// a notification tapped after an admin switched chat off opens the app, not the thread
 					if (chatEnabled) homeNavController.navigate(HomePathRoute.ChatThread.create(target.channelId))

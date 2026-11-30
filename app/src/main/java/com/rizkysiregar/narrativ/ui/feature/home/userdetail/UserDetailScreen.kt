@@ -25,6 +25,11 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import com.rizkysiregar.narrativ.ui.components.shareLink
+import com.rizkysiregar.narrativ.link.DeepLinks
+import com.rizkysiregar.narrativ.BuildConfig
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -99,6 +104,13 @@ fun UserDetailScreen(
 					}
 				},
 				actions = {
+					if (username != null) {
+						val context = LocalContext.current
+						val shareTitle = stringResource(R.string.share_profile)
+						IconButton(onClick = { context.shareLink(DeepLinks.profileUrl(BuildConfig.WEB_ORIGIN, username), shareTitle) }) {
+							Icon(imageVector = Icons.Outlined.Share, contentDescription = shareTitle)
+						}
+					}
 					if (onUserBlocked != null && userId != null && username != null) {
 						ContentModerationMenu(
 							target = ModerationTarget(ReportTarget.USER, userId, userId, username),

@@ -59,6 +59,9 @@ class UserRepositoryImpl @Inject constructor(
 			userApi.getUserProfile(userId)
 		}
 
+	override fun getUserByUsername(username: String): Flow<ResultState<UserSearchItemResponse>> =
+		flowFromApi { userApi.getUserByUsername(username) }
+
 	override fun follow(userId: String): Flow<ResultState<String>> =
 		flowFromMessageApi { userApi.follow(userId) }
 

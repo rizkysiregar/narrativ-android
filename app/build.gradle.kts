@@ -141,6 +141,9 @@ android {
 	productFlavors {
 		create("local") {
 			dimension = "env"
+			// the web client's origin: the links the app shares and opens (DeepLinks), verified for App Links
+			buildConfigField("String", "WEB_ORIGIN", "\"https://app-dev-narrativ.rizkysiregar.my.id\"")
+			manifestPlaceholders["webHost"] = "app-dev-narrativ.rizkysiregar.my.id"
 			buildConfigField(
 				"String",
 				"BASE_URL",
@@ -152,6 +155,9 @@ android {
 
 		create("dev") {
 			dimension = "env"
+			// the web client's origin: the links the app shares and opens (DeepLinks), verified for App Links
+			buildConfigField("String", "WEB_ORIGIN", "\"https://app-dev-narrativ.rizkysiregar.my.id\"")
+			manifestPlaceholders["webHost"] = "app-dev-narrativ.rizkysiregar.my.id"
 			buildConfigField(
 				"String",
 				"BASE_URL",
@@ -163,6 +169,9 @@ android {
 
 		create("prod") {
 			dimension = "env"
+			// the web client's origin: the links the app shares and opens (DeepLinks), verified for App Links
+			buildConfigField("String", "WEB_ORIGIN", "\"https://app-narrativ.rizkysiregar.my.id\"")
+			manifestPlaceholders["webHost"] = "app-narrativ.rizkysiregar.my.id"
 			buildConfigField(
 				"String",
 				"BASE_URL",

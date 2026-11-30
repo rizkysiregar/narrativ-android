@@ -56,6 +56,24 @@
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+
+            <!-- Links of the web client: /p/{postId} and /u/{username}. autoVerify checks https://<host>/.well-known/assetlinks.json
+                 (served by the web client) against the app signing certificate, so they open here without a chooser. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data
+                    android:host="${webHost}"
+                    android:pathPrefix="/p/"
+                    android:scheme="https" />
+                <data
+                    android:host="${webHost}"
+                    android:pathPrefix="/u/"
+                    android:scheme="https" />
+            </intent-filter>
         </activity>
 
         <activity

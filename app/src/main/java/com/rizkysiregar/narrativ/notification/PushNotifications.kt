@@ -85,12 +85,20 @@ object PushNotifications {
 		/** The person behind a push that carries no post id (pushes sent before it was added). */
 		data class Profile(val userId: String, val username: String) : PushTarget
 
+		/** A profile opened from a web link, which carries the username only: it is looked up first. */
+		data class ProfileByUsername(val username: String) : PushTarget
+
 		/** A conversation: a chat message push (Marpokat). */
 		data class Chat(val channelId: String) : PushTarget
 	}
 
 	private val pending = MutableStateFlow<PushTarget?>(null)
 	val pendingTarget: StateFlow<PushTarget?> = pending.asStateFlow()
+
+	/** Opens a screen the same way a tapped push does (a web link uses it too). */
+	fun open(target: PushTarget) {
+		pending.value = target
+	}
 
 	fun clearPendingTarget() {
 		pending.value = null

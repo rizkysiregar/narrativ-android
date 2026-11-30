@@ -110,6 +110,8 @@ class FakeUserRepository : UserRepository {
 	val deleteRequests = mutableListOf<DeleteAccountRequest>()
 	var onGetUserProfile: (String) -> Flow<ResultState<UserSearchItemResponse>> = { unscripted("getUserProfile") }
 	val profileRequests = mutableListOf<String>()
+	var onGetUserByUsername: (String) -> Flow<ResultState<UserSearchItemResponse>> = { unscripted("getUserByUsername") }
+	val usernameRequests = mutableListOf<String>()
 
 	override fun deleteAccount(request: DeleteAccountRequest) = onDeleteAccount(request).also { deleteRequests += request }
 
@@ -136,6 +138,8 @@ class FakeUserRepository : UserRepository {
 
 	override suspend fun deleteProfileImage() = onDeleteProfileImage().also { profileImageDeletions++ }
 	override fun getUserProfile(userId: String) = onGetUserProfile(userId).also { profileRequests += userId }
+
+	override fun getUserByUsername(username: String) = onGetUserByUsername(username).also { usernameRequests += username }
 	override fun searchUsers(request: SearchUserRequest): Flow<ResultState<PaginationResponseWrapper<UserSearchItemResponse>>> = unscripted("searchUsers")
 	override fun follow(userId: String): Flow<ResultState<String>> = unscripted("follow")
 	override fun unfollow(userId: String): Flow<ResultState<String>> = unscripted("unfollow")
