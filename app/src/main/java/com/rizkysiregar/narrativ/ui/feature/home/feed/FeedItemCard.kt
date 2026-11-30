@@ -20,8 +20,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import com.rizkysiregar.narrativ.ui.components.shareLink
+import com.rizkysiregar.narrativ.link.DeepLinks
+import com.rizkysiregar.narrativ.BuildConfig
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -287,6 +292,17 @@ private fun FeedActions(
 				text = item.commentCount.toString(),
 				style = MaterialTheme.typography.labelLarge,
 				color = MaterialTheme.colorScheme.onSurfaceVariant
+			)
+		}
+
+		val context = LocalContext.current
+		val shareTitle = stringResource(R.string.share_post)
+		ActionButton(onClick = { context.shareLink(DeepLinks.postUrl(BuildConfig.WEB_ORIGIN, item.id), shareTitle) }) {
+			Icon(
+				imageVector = Icons.Outlined.Share,
+				contentDescription = shareTitle,
+				tint = MaterialTheme.colorScheme.onSurfaceVariant,
+				modifier = Modifier.size(18.dp)
 			)
 		}
 	}

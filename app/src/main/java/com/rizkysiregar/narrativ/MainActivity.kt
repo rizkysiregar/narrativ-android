@@ -8,6 +8,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import com.rizkysiregar.narrativ.link.DeepLinks
 import com.rizkysiregar.narrativ.notification.PushNotifications
 import com.rizkysiregar.narrativ.ui.main.MainRoot
 
@@ -26,7 +27,10 @@ class MainActivity : AppCompatActivity() {
 			statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
 			navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
 		)
-		if (savedInstanceState == null) PushNotifications.consumeTap(intent.extras)
+		if (savedInstanceState == null) {
+			PushNotifications.consumeTap(intent.extras)
+			consumeLink(intent)
+		}
 		setContent {
 			NarrativTheme {
 				MainRoot()
@@ -38,5 +42,12 @@ class MainActivity : AppCompatActivity() {
 		super.onNewIntent(intent)
 		setIntent(intent)
 		PushNotifications.consumeTap(intent.extras)
+		consumeLink(intent)
+	}
+
+	// a web link of the app (https://<web host>/p/{id} or /u/{username}) opens the same screens as a tapped push
+	private fun consumeLink(intent: Intent) {
+		if (intent.action != Intent.ACTION_VIEW) return
+		DeepLinks.parse(intent.dataString, BuildConfig.WEB_ORIGIN)?.let(PushNotifications::open)
 	}
 }

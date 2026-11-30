@@ -56,6 +56,8 @@
     <string name="comment_view_more_replies_n">Lihat %1$d balasan lainnya</string>
     <string name="comment_view_replies">Lihat %1$d balasan</string>
     <string name="comments">Komentar</string>
+    <string name="share_post">Bagikan postingan</string>
+    <string name="share_profile">Bagikan profil</string>
     <string name="comments_empty_body">Jadilah yang pertama memulai obrolan!</string>
     <string name="comments_empty_title">Belum ada komentar</string>
     <string name="composer_prompt_1">Apa yang kamu pikirkan?</string>

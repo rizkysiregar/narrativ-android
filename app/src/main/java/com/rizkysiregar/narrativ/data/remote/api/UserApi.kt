@@ -69,6 +69,11 @@ interface UserApi {
 		@Path("userId") userId: String
 	): BaseResponse<UserSearchItemResponse>
 
+	@GET("users/by-username/{username}")
+	suspend fun getUserByUsername(
+		@Path("username") username: String
+	): BaseResponse<UserSearchItemResponse>
+
 	@POST("users/{userId}/follow")
 	suspend fun follow(@Path("userId") userId: String): BaseResponse<String>
 

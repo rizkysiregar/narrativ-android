@@ -33,6 +33,9 @@ interface UserRepository {
 
 	fun getUserProfile(userId: String): Flow<ResultState<UserSearchItemResponse>>
 
+	/** For profile links of the web (`/u/{username}`); the backend answers 404 for a banned, deleted or blocked user. */
+	fun getUserByUsername(username: String): Flow<ResultState<UserSearchItemResponse>>
+
 	fun searchUsers(request: SearchUserRequest): Flow<ResultState<PaginationResponseWrapper<UserSearchItemResponse>>>
 	fun follow(userId: String): Flow<ResultState<String>>
 	fun unfollow(userId: String): Flow<ResultState<String>>

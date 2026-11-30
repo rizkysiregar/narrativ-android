@@ -57,6 +57,8 @@
     <string name="comment_view_more_replies_n">View %1$d more replies</string>
     <string name="comment_view_replies">View %1$d replies</string>
     <string name="comments">Comments</string>
+    <string name="share_post">Share post</string>
+    <string name="share_profile">Share profile</string>
     <string name="comments_empty_body">Be the first to start the conversation!</string>
     <string name="comments_empty_title">No comments yet</string>
     <string name="composer_prompt_1">What are you thinking?</string>
