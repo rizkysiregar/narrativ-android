@@ -235,6 +235,45 @@ class RepositoryImplTest {
 	}
 
 	@Test
+	fun updatingTheBioPatchesTheProfileWithOnlyTheBio() = runTest {
+		val repo = UserRepositoryImpl(retrofit)
+		body = fixture("user_profile.json")
+
+		val me = repo.updateBio("Penulis kopi")
+
+		val request = sent()
+		assertThat(request.line()).isEqualTo("PATCH /users/me")
+		assertThat(request.body!!.utf8()).isEqualTo("{\"bio\":\"Penulis kopi\"}")
+		assertThat(me.bio).isEqualTo("Penulis kopi\ndari Bandung") // the answer is the whole profile
+	}
+
+	@Test
+	fun removingTheBioSendsAnEmptyText() = runTest {
+		val repo = UserRepositoryImpl(retrofit)
+		body = fixture("user_profile_without_bio.json")
+
+		val me = repo.updateBio("")
+
+		assertThat(sent().body!!.utf8()).isEqualTo("{\"bio\":\"\"}")
+		assertThat(me.bio).isNull()
+	}
+
+	@Test
+	fun aBioThatTheServerRefusesThrowsInsteadOfReturningAProfile() = runTest {
+		val repo = UserRepositoryImpl(retrofit)
+		body = """{"code":"200","message":"nothing","data":null}"""
+
+		var failed = false
+		try {
+			repo.updateBio("x")
+		} catch (e: IllegalStateException) {
+			failed = true
+		}
+
+		assertThat(failed).isTrue()
+	}
+
+	@Test
 	fun followersAndFollowingArePaged() = runTest {
 		body = emptyPage()
 		val repo = UserRepositoryImpl(retrofit)

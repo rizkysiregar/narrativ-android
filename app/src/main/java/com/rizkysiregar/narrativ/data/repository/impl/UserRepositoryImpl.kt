@@ -12,6 +12,7 @@ import com.rizkysiregar.narrativ.data.remote.model.response.PaginationResponseWr
 import com.rizkysiregar.narrativ.data.remote.model.response.user.FollowStatusResponse
 import com.rizkysiregar.narrativ.data.remote.model.request.user.CreateProfileImageUploadUrlRequest
 import com.rizkysiregar.narrativ.data.remote.model.request.user.SetProfileImageRequest
+import com.rizkysiregar.narrativ.data.remote.model.request.user.UpdateProfileRequest
 import com.rizkysiregar.narrativ.data.remote.model.response.user.FollowUserResponse
 import com.rizkysiregar.narrativ.data.remote.model.response.user.ProfileImageUploadUrlResponse
 import com.rizkysiregar.narrativ.data.remote.model.response.user.UserSearchItemResponse
@@ -42,6 +43,11 @@ class UserRepositoryImpl @Inject constructor(
 
 	override suspend fun deleteProfileImage(): UserSearchItemResponse {
 		val response = userApi.deleteProfileImage()
+		return response.data ?: throw IllegalStateException(response.message)
+	}
+
+	override suspend fun updateBio(bio: String): UserSearchItemResponse {
+		val response = userApi.updateMyProfile(UpdateProfileRequest(bio = bio))
 		return response.data ?: throw IllegalStateException(response.message)
 	}
 

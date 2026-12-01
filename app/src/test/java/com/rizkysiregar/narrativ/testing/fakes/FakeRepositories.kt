@@ -137,6 +137,11 @@ class FakeUserRepository : UserRepository {
 	override suspend fun setProfileImage(objectKey: String) = onSetProfileImage(objectKey).also { profileImageKeys += objectKey }
 
 	override suspend fun deleteProfileImage() = onDeleteProfileImage().also { profileImageDeletions++ }
+
+	var onUpdateBio: (String) -> UserSearchItemResponse = { unscripted("updateBio") }
+	val bioUpdates = mutableListOf<String>()
+
+	override suspend fun updateBio(bio: String) = onUpdateBio(bio).also { bioUpdates += bio }
 	override fun getUserProfile(userId: String) = onGetUserProfile(userId).also { profileRequests += userId }
 
 	override fun getUserByUsername(username: String) = onGetUserByUsername(username).also { usernameRequests += username }

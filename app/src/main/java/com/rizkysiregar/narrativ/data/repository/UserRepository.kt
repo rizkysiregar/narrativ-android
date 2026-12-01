@@ -23,6 +23,9 @@ interface UserRepository {
 	suspend fun setProfileImage(objectKey: String): UserSearchItemResponse
 	suspend fun deleteProfileImage(): UserSearchItemResponse
 
+	/** Sets the bio of the signed-in user (an empty text removes it) and returns the refreshed profile. Throws when it fails. */
+	suspend fun updateBio(bio: String): UserSearchItemResponse
+
 	fun sendEmailChangeOtp(email: String): Flow<ResultState<ForgotPasswordResponse>>
 
 	/** The email is changed when this succeeds; the caller stores the new token pair, the old one no longer works. */

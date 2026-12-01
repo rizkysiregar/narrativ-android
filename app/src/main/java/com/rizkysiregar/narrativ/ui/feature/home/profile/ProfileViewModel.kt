@@ -9,7 +9,9 @@ import com.rizkysiregar.narrativ.data.remote.model.ResultState
 import com.rizkysiregar.narrativ.data.remote.model.response.user.UserSearchItemResponse
 import com.rizkysiregar.narrativ.data.remote.upload.UploadHttpException
 import com.rizkysiregar.narrativ.domain.profile.FetchUserProfileUseCase
+import com.rizkysiregar.narrativ.domain.profile.BioTooLongException
 import com.rizkysiregar.narrativ.domain.profile.ProfilePhotoUseCase
+import com.rizkysiregar.narrativ.domain.profile.UpdateBioUseCase
 import com.rizkysiregar.narrativ.media.MediaValidationException
 import com.rizkysiregar.narrativ.ui.base.BaseViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -41,6 +43,7 @@ class ProfileViewModel @Inject constructor(
 	private val fetchUserProfileUseCase: FetchUserProfileUseCase,
 	private val getFollowStatusUseCase: com.rizkysiregar.narrativ.domain.user.GetFollowStatusUseCase,
 	private val profilePhotoUseCase: ProfilePhotoUseCase,
+	private val updateBioUseCase: UpdateBioUseCase,
 	private val appStrings: AppStrings
 ) : BaseViewModel(dataStore) {
 
@@ -63,6 +66,33 @@ class ProfileViewModel @Inject constructor(
 	// one-shot messages (success or failure) for a snackbar
 	private val _photoMessages = MutableSharedFlow<String>(extraBufferCapacity = 1)
 	val photoMessages: SharedFlow<String> = _photoMessages.asSharedFlow()
+
+	private val _isSavingBio = MutableStateFlow(false)
+	val isSavingBio: StateFlow<Boolean> = _isSavingBio
+
+	/**
+	 * Saves the bio (an empty text removes it). Answers true when it was saved, so the dialog can close; a failure
+	 * keeps the dialog open with what the user typed and says why in the snackbar.
+	 */
+	suspend fun saveBio(text: String): Boolean {
+		if (_isSavingBio.value) return false
+		_isSavingBio.value = true
+		return try {
+			_profileState.value = ResultState.Success(updateBioUseCase(text))
+			_photoMessages.tryEmit(appStrings.get(R.string.profile_bio_saved))
+			true
+		} catch (e: CancellationException) {
+			throw e
+		} catch (e: BioTooLongException) {
+			_photoMessages.tryEmit(appStrings.get(R.string.profile_err_bio_too_long, UpdateBioUseCase.MAX_LENGTH))
+			false
+		} catch (e: Exception) {
+			_photoMessages.tryEmit(appStrings.get(R.string.profile_err_bio))
+			false
+		} finally {
+			_isSavingBio.value = false
+		}
+	}
 
 	/** Uploads the file produced by the crop step and deletes it afterwards. */
 	fun onPhotoCropped(file: File) {
