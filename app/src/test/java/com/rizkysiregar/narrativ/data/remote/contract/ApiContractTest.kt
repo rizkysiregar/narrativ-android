@@ -183,6 +183,20 @@ class ApiContractTest {
 	}
 
 	@Test
+	fun aProfileMapsTheBioAndAnOlderServerWithoutOneGivesNull() = runTest {
+		val api = retrofit.create(UserApi::class.java)
+
+		respond("user_profile.json")
+		val withBio = api.getUserProfile("u1").data!!
+		respond("user_profile_without_bio.json")
+		val withoutBio = api.getUserProfile("u2").data!!
+
+		assertThat(withBio.bio).isEqualTo("Penulis kopi\ndari Bandung")
+		assertThat(withBio.username).isEqualTo("rizky")
+		assertThat(withoutBio.bio).isNull()
+	}
+
+	@Test
 	fun anActionAnswerWithNullDataSucceedsWithTheMessage() = runTest {
 		respond("action_without_data.json")
 

@@ -19,6 +19,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -47,6 +49,8 @@ fun ProfileRoute(
     val listFeed by profileFeedVm.uiState.collectAsStateWithLifecycle()
     val gridFeed by profileFeedVm.gridState.collectAsStateWithLifecycle()
     val isUpdatingPhoto by profileVm.isUpdatingPhoto.collectAsStateWithLifecycle()
+    val isSavingBio by profileVm.isSavingBio.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
     val resources = LocalResources.current
@@ -119,6 +123,10 @@ fun ProfileRoute(
                 photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
             },
             onRemovePhoto = profileVm::removePhoto,
+            isSavingBio = isSavingBio,
+            onSaveBio = { text, onSaved ->
+                scope.launch { if (profileVm.saveBio(text)) onSaved() }
+            },
             snackbarHostState = snackbarHostState
         )
     }

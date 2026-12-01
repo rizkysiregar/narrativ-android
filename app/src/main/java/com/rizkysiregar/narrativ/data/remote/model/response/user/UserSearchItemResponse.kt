@@ -31,7 +31,11 @@ data class UserSearchItemResponse(
 	val phoneNumber: String? = null,
 
 	@field:SerializedName("profileImageUrl")
-	val profileImageUrl: String? = null
+	val profileImageUrl: String? = null,
+
+	/** A short text of the user about themselves (up to 160 characters); null when there is none or on an older server. */
+	@field:SerializedName("bio")
+	val bio: String? = null
 ) {
 	fun displayName(): String {
 		val name = listOfNotNull(

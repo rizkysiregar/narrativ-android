@@ -196,6 +196,14 @@
     <string name="post_unavailable">Post unavailable</string>
     <string name="privacy_policy">Privacy Policy</string>
     <string name="profile">Profile</string>
+    <string name="profile_bio_add">Add bio</string>
+    <string name="profile_bio_counter">%1$d/%2$d</string>
+    <string name="profile_bio_edit">Edit bio</string>
+    <string name="profile_bio_label">Bio</string>
+    <string name="profile_bio_placeholder">Tell people a little about you</string>
+    <string name="profile_bio_saved">Bio saved</string>
+    <string name="profile_err_bio">Could not save the bio, try again</string>
+    <string name="profile_err_bio_too_long">The bio can be at most %1$d characters</string>
     <string name="profile_err_unusable">The photo cannot be used</string>
     <string name="profile_err_update">Could not update the profile photo, try again</string>
     <string name="profile_err_upload">Could not upload the photo, try again</string>
@@ -294,6 +302,7 @@
     <string name="change_email_confirm_hint">Enter your password to confirm it’s you.</string>
     <string name="change_email_edit_address">Use a different email</string>
     <string name="resend_code">Resend code</string>
+    <string name="save">Save</string>
     <string name="saving">Saving…</string>
     <string name="email_changed">Your email was changed. You were signed out on your other devices.</string>
     <string name="error_otp_incomplete">Enter the 6-digit code</string>

@@ -7,7 +7,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.PhotoLibrary
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.rizkysiregar.narrativ.domain.profile.UpdateBioUseCase
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -39,6 +43,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -85,10 +91,14 @@ fun ProfileScreen(
 	isUpdatingPhoto: Boolean = false,
 	onChangePhoto: () -> Unit = {},
 	onRemovePhoto: () -> Unit = {},
+	isSavingBio: Boolean = false,
+	/** Saves the typed bio; [onSaved] is called when it worked so the dialog can close. */
+	onSaveBio: (text: String, onSaved: () -> Unit) -> Unit = { _, _ -> },
 	snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 	modifier: Modifier = Modifier,
 ) {
 	var showPhotoSheet by remember { mutableStateOf(false) }
+	var showBioDialog by remember { mutableStateOf(false) }
 
 	if (showPhotoSheet) {
 		val hasPhoto = (profileState as? ResultState.Success)?.data?.profileImageUrl.isNullOrBlank().not()
@@ -103,6 +113,15 @@ fun ProfileScreen(
 				onRemovePhoto()
 			},
 			onDismiss = { showPhotoSheet = false }
+		)
+	}
+
+	if (showBioDialog) {
+		EditBioDialog(
+			initialBio = (profileState as? ResultState.Success)?.data?.bio.orEmpty(),
+			isSaving = isSavingBio,
+			onSave = { text -> onSaveBio(text) { showBioDialog = false } },
+			onDismiss = { showBioDialog = false }
 		)
 	}
 
@@ -168,7 +187,8 @@ fun ProfileScreen(
 								onFollowersClick = { onFollowersClick(user.id) },
 								onFollowingClick = { onFollowingClick(user.id) },
 								isUpdatingPhoto = isUpdatingPhoto,
-								onAvatarClick = { showPhotoSheet = true }
+								onAvatarClick = { showPhotoSheet = true },
+								onEditBioClick = { showBioDialog = true }
 							)
 						}
 					)
@@ -209,6 +229,8 @@ fun UserProfileInfo(
 	onFollowingClick: () -> Unit = {},
 	isUpdatingPhoto: Boolean = false,
 	onAvatarClick: (() -> Unit)? = null,
+	/** Only the owner of the profile passes this: it adds the "Add bio" / "Edit bio" button. */
+	onEditBioClick: (() -> Unit)? = null,
 ) {
 	Column(
 		horizontalAlignment = Alignment.CenterHorizontally,
@@ -263,6 +285,21 @@ fun UserProfileInfo(
 			color = MaterialTheme.colorScheme.onSurfaceVariant
 		)
 
+		val bio = user.bio?.trim().orEmpty()
+		if (bio.isNotEmpty()) {
+			Text(
+				text = bio,
+				style = MaterialTheme.typography.bodyMedium,
+				textAlign = TextAlign.Center,
+				modifier = Modifier.padding(top = 8.dp)
+			)
+		}
+		if (onEditBioClick != null) {
+			TextButton(onClick = onEditBioClick) {
+				Text(stringResource(if (bio.isEmpty()) R.string.profile_bio_add else R.string.profile_bio_edit))
+			}
+		}
+
 		if (followStatus is ResultState.Success) {
 			val status = followStatus.data
 			androidx.compose.foundation.layout.Row(
@@ -307,6 +344,47 @@ private fun PhotoOptionsSheet(
 		}
 		Spacer(modifier = Modifier.height(24.dp))
 	}
+}
+
+/** Edits the bio in a dialog with a character counter; Save is off while nothing changed or the text is too long. */
+@Composable
+private fun EditBioDialog(
+	initialBio: String,
+	isSaving: Boolean,
+	onSave: (String) -> Unit,
+	onDismiss: () -> Unit
+) {
+	var text by rememberSaveable { mutableStateOf(initialBio) }
+	val tooLong = text.trim().length > UpdateBioUseCase.MAX_LENGTH
+	val changed = text.trim() != initialBio.trim()
+
+	AlertDialog(
+		onDismissRequest = { if (!isSaving) onDismiss() },
+		title = { Text(stringResource(R.string.profile_bio_label)) },
+		text = {
+			OutlinedTextField(
+				value = text,
+				onValueChange = { text = it },
+				enabled = !isSaving,
+				isError = tooLong,
+				minLines = 3,
+				maxLines = 6,
+				placeholder = { Text(stringResource(R.string.profile_bio_placeholder)) },
+				supportingText = {
+					Text(stringResource(R.string.profile_bio_counter, text.trim().length, UpdateBioUseCase.MAX_LENGTH))
+				},
+				modifier = Modifier.fillMaxWidth()
+			)
+		},
+		confirmButton = {
+			TextButton(onClick = { onSave(text) }, enabled = changed && !tooLong && !isSaving) {
+				if (isSaving) CircularProgressIndicator(modifier = Modifier.size(18.dp)) else Text(stringResource(R.string.save))
+			}
+		},
+		dismissButton = {
+			TextButton(onClick = onDismiss, enabled = !isSaving) { Text(stringResource(R.string.cancel)) }
+		}
+	)
 }
 
 @Composable

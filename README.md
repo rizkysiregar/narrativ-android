@@ -22,7 +22,7 @@ NARRATIV is a social app for sharing short stories with photos and videos: post,
 - The author can pin a comment, and readers can quote a part of the caption in a reply
 
 **People**
-- Profiles with an avatar you can crop and filter, followers and following lists, user search
+- Profiles with an avatar you can crop and filter, a short bio (up to 160 characters, edited from your own profile), followers and following lists, user search
 - Report posts or users, block users, and manage blocked accounts
 
 **Notifications**

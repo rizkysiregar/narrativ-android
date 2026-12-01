@@ -211,6 +211,15 @@ private fun UserDetailHeader(user: UserSearchItemResponse) {
 			style = MaterialTheme.typography.bodyMedium,
 			color = MaterialTheme.colorScheme.onSurfaceVariant
 		)
+		val bio = user.bio?.trim().orEmpty()
+		if (bio.isNotEmpty()) {
+			Text(
+				text = bio,
+				style = MaterialTheme.typography.bodyMedium,
+				textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+				modifier = Modifier.padding(top = 8.dp)
+			)
+		}
 	}
 }
 

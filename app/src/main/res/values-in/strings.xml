@@ -195,6 +195,14 @@
     <string name="post_unavailable">Postingan tidak tersedia</string>
     <string name="privacy_policy">Kebijakan Privasi</string>
     <string name="profile">Profil</string>
+    <string name="profile_bio_add">Tambah bio</string>
+    <string name="profile_bio_counter">%1$d/%2$d</string>
+    <string name="profile_bio_edit">Ubah bio</string>
+    <string name="profile_bio_label">Bio</string>
+    <string name="profile_bio_placeholder">Ceritakan sedikit tentang Anda</string>
+    <string name="profile_bio_saved">Bio disimpan</string>
+    <string name="profile_err_bio">Gagal menyimpan bio, coba lagi</string>
+    <string name="profile_err_bio_too_long">Bio maksimal %1$d karakter</string>
     <string name="profile_err_unusable">Foto tidak dapat digunakan</string>
     <string name="profile_err_update">Gagal memperbarui foto profil, coba lagi</string>
     <string name="profile_err_upload">Gagal mengunggah foto, coba lagi</string>
@@ -293,6 +301,7 @@
     <string name="change_email_confirm_hint">Masukkan kata sandi untuk memastikan ini Anda.</string>
     <string name="change_email_edit_address">Gunakan email lain</string>
     <string name="resend_code">Kirim ulang kode</string>
+    <string name="save">Simpan</string>
     <string name="saving">Menyimpan…</string>
     <string name="email_changed">Email Anda telah diubah. Anda telah dikeluarkan dari perangkat lain.</string>
     <string name="error_otp_incomplete">Masukkan 6 digit kode</string>

@@ -5,6 +5,7 @@ import com.rizkysiregar.narrativ.data.remote.model.request.user.ConfirmEmailChan
 import com.rizkysiregar.narrativ.data.remote.model.request.user.CreateProfileImageUploadUrlRequest
 import com.rizkysiregar.narrativ.data.remote.model.request.user.DeleteAccountRequest
 import com.rizkysiregar.narrativ.data.remote.model.request.user.SetProfileImageRequest
+import com.rizkysiregar.narrativ.data.remote.model.request.user.UpdateProfileRequest
 import com.rizkysiregar.narrativ.data.remote.model.response.BaseResponse
 import com.rizkysiregar.narrativ.data.remote.model.response.PaginationResponseWrapper
 import com.rizkysiregar.narrativ.data.remote.model.response.auth.ForgotPasswordResponse
@@ -16,6 +17,7 @@ import com.rizkysiregar.narrativ.data.remote.model.response.user.UserSearchItemR
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Path
@@ -27,6 +29,12 @@ import retrofit2.http.Query
  */
 
 interface UserApi {
+	/** Changes the given fields of the profile; the answer is the whole profile as it is now. */
+	@PATCH("users/me")
+	suspend fun updateMyProfile(
+		@Body request: UpdateProfileRequest
+	): BaseResponse<UserSearchItemResponse>
+
 	@POST("users/me/profile-image/upload-url")
 	suspend fun createProfileImageUploadUrl(
 		@Body request: CreateProfileImageUploadUrlRequest
